@@ -1,10 +1,10 @@
 ---
-name: kentra-workflow
+name: subagent-workflow
 description: Use when asked to execute a written implementation plan via the kentra-workflow, where this thread acts as the orchestrator delegating to implementer/verifier subagents.
 disable-model-invocation: true
 ---
 
-# Kentra Workflow
+# Subagent Workflow
 
 Execute a written plan, milestone by milestone. The thread invoking this skill acts as the orchestrator and delegates implementation and verification to fresh subagents.
 
