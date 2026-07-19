@@ -1,7 +1,7 @@
 {
   "name": "kentra-skills",
   "description": "Kentra skills as a Claude Code plugin. Ships java-hexagonal (framework-neutral hexagonal / ports-and-adapters architecture for JVM services: layering, ArchUnit shape enforcement, and a three-tier test strategy — per-class unit, domain-with-fakes, integration with Testcontainers) and kentra-workflow (an orchestrator/implementer/verifier subagent loop for executing a written implementation plan milestone by milestone).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": { "name": "Kentra" },
   "homepage": "https://github.com/kentra-io/kentra-skills",
   "repository": "https://github.com/kentra-io/kentra-skills",
