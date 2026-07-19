@@ -1,0 +1,44 @@
+# kentra-skills
+
+Kentra's **hand-authored architecture skills** for JVM services, distributed as a Claude
+Code plugin. The skills teach hexagonal (ports-and-adapters) layering, ArchUnit shape
+enforcement, and a three-tier test strategy (per-class unit, domain-with-fakes,
+integration with Testcontainers).
+
+## Skills
+
+| Skill | What it covers |
+| --- | --- |
+| `java-hexagonal` | Hexagonal architecture for framework-neutral JVM services — raw JUnit 5/Gradle/Testcontainers (no DI container), ArchUnit shape enforcement, and variant sub-files (single-use-case / multi-use-case) for package layout, composition root, and ArchUnit shape. |
+| `spring-boot-hexagonal` | Hexagonal architecture for Spring Boot services — layer responsibilities, MapStruct mapper conventions, and variant sub-files (single-use-case / multi-use-case) for package layout, composition root, and ArchUnit shape. |
+
+## Install
+
+Via the [`kentra-agentic-plugins`](https://github.com/kentra-io/kentra-agentic-plugins)
+catalog (once, user scope):
+
+```
+/plugin marketplace add kentra-io/kentra-agentic-plugins
+/plugin install kentra-skills@kentra-agentic-plugins   # choose "User" scope
+```
+
+### Local development
+
+A bare plugin repo is not a marketplace, so this repo cannot be `marketplace add`-ed
+directly. Instead, point at a local clone of the catalog and install from it:
+
+```
+claude plugin marketplace add <path-to-local-clone-of-kentra-agentic-plugins>
+/plugin install kentra-skills@kentra-agentic-plugins
+```
+
+## Neutral mechanism, branded catalog
+
+The skills themselves are framework-conventional, not kentra-specific — they encode
+widely applicable JVM architecture practice and are MIT-licensed for reuse beyond
+kentra. Branding lives at the distribution layer: this repo is listed in the
+`kentra-agentic-plugins` catalog alongside kentra's other primitives.
+
+## License
+
+MIT

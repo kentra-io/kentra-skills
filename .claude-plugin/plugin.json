@@ -1,0 +1,10 @@
+{
+  "name": "kentra-skills",
+  "description": "Architecture skills for JVM services: hexagonal (ports-and-adapters) layering, ArchUnit shape enforcement, and a three-tier test strategy (per-class unit, domain-with-fakes, integration with Testcontainers). Ships java-hexagonal (framework-neutral: raw JUnit/Gradle/Testcontainers) and spring-boot-hexagonal (Spring Boot).",
+  "version": "0.1.0",
+  "author": { "name": "Kentra" },
+  "homepage": "https://github.com/kentra-io/kentra-skills",
+  "repository": "https://github.com/kentra-io/kentra-skills",
+  "license": "MIT",
+  "keywords": ["hexagonal", "ports-and-adapters", "archunit", "testcontainers", "jvm", "java", "spring-boot"]
+}
