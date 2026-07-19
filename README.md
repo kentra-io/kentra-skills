@@ -11,6 +11,7 @@ integration with Testcontainers).
 | --- | --- |
 | `java-hexagonal` | Hexagonal architecture for framework-neutral JVM services — raw JUnit 5/Gradle/Testcontainers (no DI container), ArchUnit shape enforcement, and variant sub-files (single-use-case / multi-use-case) for package layout, composition root, and ArchUnit shape. |
 | `spring-boot-hexagonal` | Hexagonal architecture for Spring Boot services — layer responsibilities, MapStruct mapper conventions, and variant sub-files (single-use-case / multi-use-case) for package layout, composition root, and ArchUnit shape. |
+| `testcontainers-java` | Portable Testcontainers integration tests — manual singleton container pattern, Kafka advertised listeners (with a `kafka-listeners.md` deep reference), Docker API-version portability, Ryuk under socket proxies, runtime mapped ports, Awaitility, and a portability checklist. The deep *how* of Testcontainers; `java-hexagonal` covers *where* integration tests sit in the architecture. |
 
 ## Install
 
