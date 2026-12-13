@@ -1,7 +1,7 @@
 {
   "name": "kentra-skills",
-  "description": "Kentra skills as a Claude Code plugin. Ships java-hexagonal (framework-neutral hexagonal / ports-and-adapters architecture for JVM services: layering, ArchUnit shape enforcement, and a three-tier test strategy — per-class unit, domain-with-fakes, integration with Testcontainers), testcontainers-java (canonical Testcontainers-Java portability patterns: singleton containers, Kafka advertised listeners, Docker API-version resolution, Ryuk, mapped ports, Awaitility, and a portability checklist), and kentra-workflow (an orchestrator/implementer/verifier subagent loop for executing a written implementation plan milestone by milestone).",
-  "version": "0.3.0",
+  "description": "Kentra skills as a Claude Code plugin. Ships java-hexagonal (framework-neutral hexagonal / ports-and-adapters architecture for JVM services: layering, ArchUnit shape enforcement, and a three-tier test strategy — per-class unit, domain-with-fakes, integration with Testcontainers against the app's real composition root), testcontainers-java (canonical Testcontainers-Java portability patterns, with or without a DI container: singleton containers, Kafka advertised listeners, Docker API-version resolution, Ryuk, mapped ports, Awaitility, and a portability checklist), and kentra-workflow (an orchestrator/implementer/verifier subagent loop for executing a written implementation plan milestone by milestone).",
+  "version": "0.4.0",
   "author": { "name": "Kentra" },
   "homepage": "https://github.com/kentra-io/kentra-skills",
   "repository": "https://github.com/kentra-io/kentra-skills",

@@ -1,6 +1,6 @@
 ---
 name: java-hexagonal
-description: Hexagonal (ports and adapters) architecture for framework-neutral JVM services, tested with raw JUnit 5, ArchUnit, Gradle, and Testcontainers (no DI container assumed). Covers layer responsibilities, adapter-boundary mapping conventions, and a three-tier test strategy (per-class unit, domain-with-fakes, integration with Testcontainers). Loads a variant sub-file for package layout, composition root, and ArchUnit shape — single-use-case or multi-use-case. Use when adding classes, writing tests, creating adapters, or modifying the architecture.
+description: Hexagonal (ports and adapters) architecture for framework-neutral JVM services, tested with JUnit 5, ArchUnit, Gradle, and Testcontainers: unit and domain tests run without a DI container, and integration tests boot the app's real composition root, the DI container's context when the app has one. Covers layer responsibilities, adapter-boundary mapping conventions, and a three-tier test strategy (per-class unit, domain-with-fakes, integration with Testcontainers). Loads a variant sub-file for package layout, composition root, and ArchUnit shape — single-use-case or multi-use-case. Use when adding classes, writing tests, creating adapters, or modifying the architecture.
 ---
 
 # Java Hexagonal Architecture
@@ -154,17 +154,24 @@ a read method for assertions. Live under `src/test/java/**/domain/fake/`.
 
 ### 3. Integration tests (Testcontainers + Awaitility)
 
-Plain JUnit 5, no DI container and no framework test context. Use the **manual singleton
-container pattern** — do *not* use the `@Testcontainers`/`@Container` extension, which manages
+Integration tests boot the app's **real composition root**, so they catch wiring bugs the lower
+tiers cannot:
+
+- **App with a DI container** (Spring, Quarkus, …): start the container's application context
+  (e.g. `@SpringBootTest`) and point it at the running containers through the framework's
+  property hook (Spring: `@DynamicPropertySource`, or `@ServiceConnection`). Do not replace
+  beans with mocks; outbound adapters talk to the real Testcontainers dependencies.
+- **App with plain wiring:** a framework-free fixture class (plain builder or `record`) calls the
+  same composition root, pointed at the containers' runtime coordinates.
+
+Either way, use the **manual singleton container pattern** — do *not* use the `@Testcontainers`/`@Container` extension, which manages
 container lifecycle per test **class**, not per JVM. Instead, create and `start()` the
 containers in a static initializer of a shared fixture/base class; every test class references
 that fixture, so the containers start once per JVM and are cleaned up by Ryuk or at JVM exit
 (if Ryuk is disabled, stop them via a JVM shutdown hook — see Portability).
 Read the mapped port(s) off the running container at test-startup time (`container.getMappedPort(...)`)
-and pass them into the system under test via constructor arguments or a config object built in
-`@BeforeAll` — there is no framework property-injection mechanism to lean on here. A
-framework-free fixture class (plain builder or `record`) assembles the wiring for the test,
-mirroring the composition root but pointed at the container's runtime coordinates.
+and hand them to the composition root: through the DI container's property hook, or as
+constructor arguments or a config object built in `@BeforeAll` for plain wiring.
 
 **Per-scenario fixture folders** under `src/test/resources/integration/`. Each scenario directory holds
 `seed.json`, `input.json`, and optionally `expected.json` (negative scenarios omit `expected.json`).
@@ -226,7 +233,7 @@ not the target environment — treat it as a convenience, not a Definition-of-Do
 |-------------------|-----------------------------------|----------------|------|--------------------------------------|
 | Per-class unit    | mirror main tree                 | No             | No   | Return values, exceptions            |
 | Domain with fakes | `**/domain/` + `**/domain/fake/` | No             | No   | Outcomes via fakes                   |
-| Integration       | `**/integration/`                | No             | Yes  | Captured outbound messages, DB state |
+| Integration       | `**/integration/`                | The app's own  | Yes  | Captured outbound messages, DB state |
 
 ## Anti-Patterns (both variants)
 

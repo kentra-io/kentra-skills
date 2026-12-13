@@ -1,6 +1,6 @@
 ---
 name: testcontainers-java
-description: Canonical Testcontainers-Java patterns for portable integration tests (raw JUnit 5 + Gradle, no DI container) — manual singleton container pattern, Kafka advertised listeners / KafkaContainer setup, Docker environment and API-version resolution, Ryuk under socket proxies, reading mapped ports at runtime, Awaitility async assertions, and a portability checklist. Use whenever a change touches integration tests, Testcontainers setup, Kafka test brokers, or when debugging "Could not find a valid Docker environment", "client version … is too old", Kafka produce/consume TimeoutException in tests, advertised-listener problems, or tests that pass in one Docker environment and fail in another.
+description: Canonical Testcontainers-Java patterns for portable integration tests (JUnit 5 + Gradle, with or without a DI container) — manual singleton container pattern, Kafka advertised listeners / KafkaContainer setup, Docker environment and API-version resolution, Ryuk under socket proxies, reading mapped ports at runtime, Awaitility async assertions, and a portability checklist. Use whenever a change touches integration tests, Testcontainers setup, Kafka test brokers, or when debugging "Could not find a valid Docker environment", "client version … is too old", Kafka produce/consume TimeoutException in tests, advertised-listener problems, or tests that pass in one Docker environment and fail in another.
 ---
 
 # Testcontainers (Java)
@@ -69,8 +69,9 @@ String bootstrap = Containers.KAFKA.getBootstrapServers();          // Kafka mod
 String url = "http://" + c.getHost() + ":" + c.getMappedPort(8080); // generic
 ```
 
-Thread these into the system under test via constructor args or a config object built in
-`@BeforeAll` — there is no framework property-injection to lean on. Hardcoded ports or
+Thread these into the system under test: through the DI container's property hook when the
+app has one (Spring: a `@DynamicPropertySource` method reading the static containers), or via
+constructor args or a config object built in `@BeforeAll` for plain wiring. Hardcoded ports or
 container-internal IPs in test config are always a bug: they encode one Docker
 environment's topology.
 
