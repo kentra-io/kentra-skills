@@ -1,6 +1,6 @@
 ---
 name: java-hexagonal
-description: Hexagonal (ports and adapters) architecture for framework-neutral JVM services, tested with JUnit 5, ArchUnit, Gradle, and Testcontainers: unit and domain tests run without a DI container, and integration tests boot the app's real composition root, the DI container's context when the app has one. Covers layer responsibilities, adapter-boundary mapping conventions, and a three-tier test strategy (per-class unit, domain-with-fakes, integration with Testcontainers). Loads a variant sub-file for package layout, composition root, and ArchUnit shape — single-use-case or multi-use-case. Use when adding classes, writing tests, creating adapters, or modifying the architecture.
+description: Hexagonal (ports and adapters) architecture for JVM services with a framework-free domain (a framework such as Spring may run the application layer), tested with JUnit 5, ArchUnit, Gradle, and Testcontainers: unit and domain tests run without a DI container, and integration tests boot the app's real composition root, the DI container's context when the app has one. Covers layer responsibilities, adapter-boundary mapping conventions, and a three-tier test strategy (per-class unit, domain-with-fakes, integration with Testcontainers). Loads a variant sub-file for package layout, composition root, and ArchUnit shape — single-use-case or multi-use-case. Use when adding classes, writing tests, creating adapters, or modifying the architecture.
 ---
 
 # Java Hexagonal Architecture
@@ -9,16 +9,19 @@ Runtime flow: `inbound adapter → domain service → outbound port → outbound
 Dependency direction is inward: adapters depend on domain; domain depends on nothing.
 
 - **Domain** — models, business logic, and port interfaces. No framework or I/O; non-JDK
-  libraries only via an ArchUnit whitelist (see Layer Responsibilities).
+  libraries only via an ArchUnit whitelist (see Layer Responsibilities). This is the only layer
+  that must stay framework-free.
 - **Application services** — exception types and orchestration-adjacent code. Depend on domain;
   never on adapters.
 - **Adapters** — implement port interfaces using adapter-specific technology (Kafka client, JDBC,
-  HTTP client, schema-registry client, etc.). Depend on domain; never on each other.
+  HTTP client, schema-registry client, etc.). Depend on domain; never on each other. They live in
+  the application layer and may use the app's framework (e.g. Spring controllers, listeners,
+  repositories).
 - **Config** (`application.config`) — composition root. The only package that imports from all
-  layers. Exempt from ArchUnit layer checks. A plain, framework-free class constructs the object
-  graph with constructors (`new`) — no DI container required. If a framework is used (e.g.
-  Quarkus, Spring), confine it to this root, or to a thin framework module that delegates to the
-  framework-free wiring underneath.
+  layers. Exempt from ArchUnit layer checks. Either plain wiring classes that construct the
+  object graph with constructors (`new`), or the framework's own configuration (e.g. Spring
+  `@Configuration` with `@Bean` methods). Domain services carry no framework annotations, so the
+  root constructs them explicitly.
 
 ## Load the relevant variant
 
@@ -49,7 +52,8 @@ libraries. To add a dependency, extend those whitelist predicates in the test �
 undocumented exceptions. `domain.service` orchestrates one use case — fetches via outbound ports,
 applies domain logic, publishes via outbound ports.
 
-**Application** has four sub-areas:
+**Application** has four sub-areas. A framework (Spring, Quarkus, …) is allowed anywhere in it;
+it never reaches `domain`.
 
 - `application.config` — composition root. Only package that imports from all layers.
 - `application.error` — exceptions thrown by adapters or application-level validation. Domain
@@ -64,8 +68,9 @@ applies domain logic, publishes via outbound ports.
 ## Mapping (optional)
 
 Mappers, when used, live in `application.*.in|out.*` adapter packages. Inbound maps external
-contract types (often schema-generated) → domain; outbound maps domain → contract. No DI
-container is assumed — pick one of two approaches and stay consistent within a service:
+contract types (often schema-generated) → domain; outbound maps domain → contract. Mappers need
+no DI container, even in an app that has one — pick one of two approaches and stay consistent
+within a service:
 
 - **MapStruct**, with the default component model (`@Mapper`, no `componentModel` attribute —
   the default needs no container). Mappers are obtained via `Mappers.getMapper(...)`, never

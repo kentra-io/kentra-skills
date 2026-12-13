@@ -61,8 +61,8 @@ Shared classes drop the use-case prefix: `OutboundMessageValidator` under `share
 
 - **A shared wiring class** (e.g. `AppConfig`) — globally shared objects: `Clock`, JSON mapper,
   generic helpers (validators, publishers, cross-cutting domain utilities), the root config
-  record read from environment/properties at startup. Plain constructors, no framework
-  annotations.
+  record read from environment/properties at startup. Plain constructors, or the framework's
+  configuration when the app has one.
 - **A per-use-case wiring class** (e.g. `<UseCase>Config`) — per-use-case objects: domain
   service, outbound adapter(s), any per-use-case infrastructure that depends only on that slice
   plus the shared objects. Each is a plain class, constructed with `new` from the top-level
@@ -73,9 +73,9 @@ Shared classes drop the use-case prefix: `OutboundMessageValidator` under `share
   setup, keyed by the use case's payload type). A single shared error-handling strategy is
   applied to all of them. The per-use-case listener is wired to the consumer config built for
   its slice.
-- If a framework (Quarkus, Spring, …) is present, confine its use to these wiring classes / the
-  top-level entry point — never let it leak into `domain` or into the per-slice port
-  interfaces.
+- With a framework (Quarkus, Spring, …), these wiring classes are its configuration classes
+  (e.g. Spring `@Configuration`), and adapters may use it too. It never leaks into `domain`,
+  including the per-slice port interfaces.
 
 The `App`/`Main` entry point lives in the composition-root package (`application.config`)
 alongside the wiring classes. Graduating from single- to multi-use-case means the single

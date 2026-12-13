@@ -27,11 +27,11 @@ they are external contracts, importable from any layer. Never hand-edit generate
 
 ## Composition Root
 
-A plain `App`/`Main` wiring class (no framework, no annotations) constructs everything with
-constructors: domain service, adapters, shared infrastructure objects (`Clock`, JSON mapper,
-validators, a config record loaded from environment/properties at startup). If a framework
-(Quarkus, Spring, …) is present in the project, confine its use to this class or to a thin
-framework-specific entry point that delegates straight into the framework-free wiring.
+One wiring class constructs everything: domain service, adapters, shared infrastructure objects
+(`Clock`, JSON mapper, validators, a config record loaded from environment/properties at
+startup). Without a framework it is a plain `App`/`Main` class using constructors; with one it is
+the framework's configuration (e.g. a Spring `@Configuration` whose `@Bean` methods call the
+domain service's constructor).
 
 ## ArchUnit
 
