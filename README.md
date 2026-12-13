@@ -11,6 +11,7 @@ integration with Testcontainers).
 | --- | --- |
 | `java-hexagonal` | Hexagonal architecture for JVM services with a framework-free domain (Spring etc. allowed in the application layer) — JUnit 5/Gradle/Testcontainers (integration tests boot the app's real composition root, DI container included), ArchUnit shape enforcement, and variant sub-files (single-use-case / multi-use-case) for package layout, composition root, and ArchUnit shape. |
 | `testcontainers-java` | Portable Testcontainers integration tests — manual singleton container pattern, Kafka advertised listeners (with a `kafka-listeners.md` deep reference), Docker API-version portability, Ryuk under socket proxies, runtime mapped ports, Awaitility, and a portability checklist. The deep *how* of Testcontainers; `java-hexagonal` covers *where* integration tests sit in the architecture. |
+| `excalidraw-skill` | Draws and refines Excalidraw diagrams on a live canvas, which it starts in Docker when it is not running; the standard style (`scripts/draw-standard.cjs`) is the default. |
 | `subagent-workflow` | Orchestrator/implementer/verifier subagent loop for executing a written implementation plan, milestone by milestone. |
 
 ## Install

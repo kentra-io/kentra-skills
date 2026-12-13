@@ -1,6 +1,6 @@
 ---
 name: excalidraw-skill
-description: Programmatic canvas toolkit for creating, editing, and refining Excalidraw diagrams via MCP tools with real-time canvas sync. Use when an agent needs to (1) draw or lay out diagrams on a live canvas, (2) iteratively refine diagrams using describe_scene and get_canvas_screenshot to see its own work, (3) export/import .excalidraw files or PNG/SVG images, (4) save/restore canvas snapshots, (5) convert Mermaid to Excalidraw, or (6) perform element-level CRUD, alignment, distribution, grouping, duplication, and locking. Requires a running canvas server (EXPRESS_SERVER_URL, default http://127.0.0.1:3000).
+description: Programmatic canvas toolkit for creating, editing, and refining Excalidraw diagrams via MCP tools with real-time canvas sync. Use when an agent needs to (1) draw or lay out diagrams on a live canvas, (2) iteratively refine diagrams using describe_scene and get_canvas_screenshot to see its own work, (3) export/import .excalidraw files or PNG/SVG images, (4) save/restore canvas snapshots, (5) convert Mermaid to Excalidraw, or (6) perform element-level CRUD, alignment, distribution, grouping, duplication, and locking. Needs a canvas server (EXPRESS_SERVER_URL, default http://127.0.0.1:3000); starts it in Docker when it is not running.
 ---
 
 # Excalidraw Skill
@@ -13,25 +13,19 @@ Two modes are available. Try MCP first — it has more capabilities.
 
 **REST API mode** (fallback): If MCP tools aren't available, use HTTP endpoints at `http://127.0.0.1:3000`. See the cheatsheet for REST payloads. Note the format differences in the table below — REST and MCP accept slightly different field names.
 
-**Getting `ECONNREFUSED` (MCP tools present but calls fail)?** The MCP server is fine — the **canvas server** (web app + REST API on port 3000) is a separate process that isn't running. The MCP server reaches it via `host.docker.internal:3000`, so it must be listening on the host's port 3000.
+**Canvas not running?** Check with `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/health`. Anything but `200` means start it yourself in Docker. Do not build it with npm:
 
-**This environment runs the canvas as a Docker container** named `excalidraw-canvas` (image `ghcr.io/yctimlin/mcp_excalidraw-canvas:latest`). It usually just needs restarting. Have the user run **on the host**:
-> ```bash
-> docker start excalidraw-canvas
-> docker ps --filter name=excalidraw-canvas        # confirm "Up ..."
-> curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/api/elements   # expect 200
-> ```
-> Then open `http://127.0.0.1:3000` in a browser (required for screenshots/viewport).
+```sh
+docker start mcp-excalidraw-canvas 2>/dev/null \
+  || docker run -d --name mcp-excalidraw-canvas -p 127.0.0.1:3000:3000 ghcr.io/yctimlin/mcp_excalidraw-canvas:latest
+until curl -sf -o /dev/null http://127.0.0.1:3000/health; do sleep 1; done
+open http://127.0.0.1:3000   # screenshots and image export render in this browser tab
+```
 
-Note: an agent in the claudebox sandbox **cannot** start the host container itself — the docker socket proxy namespaces container names to `claudebox-*` and blocks `inspect`/cross-container `start`. The user must run `docker start` on the host.
-
-**No container yet? (first-time setup)** Tell the user to either `docker run` the image above with `-p 3000:3000`, or run from source:
-> 1. `git clone https://github.com/yctimlin/mcp_excalidraw && cd mcp_excalidraw`
-> 2. `npm ci && npm run build`
-> 3. `PORT=3000 npm run canvas`
-> 4. Open `http://127.0.0.1:3000` in a browser
-> 5. (Recommended) Install the MCP server:
->    `claude mcp add excalidraw -s user -e EXPRESS_SERVER_URL=http://127.0.0.1:3000 -- node /path/to/mcp_excalidraw/dist/index.js`
+- The port binds to `127.0.0.1` only, so the canvas is not reachable from the network.
+- Elements live in the container's memory. Export the scene to a `.excalidraw` file before stopping it.
+- If Docker itself is not running, tell the user to start it. Do not fall back to npm.
+- An MCP server that failed to connect at session start stays disconnected after the canvas comes up. Use REST mode for the rest of the session, and tell the user that `/mcp` reconnects it.
 
 ### MCP vs REST API Quick Reference
 
@@ -57,8 +51,35 @@ Note: an agent in the claudebox sandbox **cannot** start the host container itse
 
 1. **Labels**: MCP accepts `"text": "My Label"` on shapes (auto-converts). REST requires `"label": {"text": "My Label"}`.
 2. **Arrow binding**: MCP accepts `startElementId`/`endElementId`. REST requires `"start": {"id": "..."}` / `"end": {"id": "..."}`.
-3. **fontFamily**: Must be a string (e.g. `"1"`) or omit entirely. Never pass a number.
+3. **fontFamily**: Must be a string (`"2"` = Helvetica, the default style; `"1"` = hand-drawn) or omit entirely. Never pass a number.
 4. **Updating labels via REST**: Re-include `"label"` in the PUT body to ensure it renders correctly after updates.
+
+---
+
+## Default Style: Standard (clean)
+
+Draw every diagram in the **standard** style unless the user asks for a hand-drawn/sketchy look: `roughness: 0` (crisp lines), `fontFamily: "2"` (Helvetica), solid fills, rounded corners (`roundness: {type: 3}`) on content boxes, square corners on background zones.
+
+Draw with `scripts/draw-standard.cjs` — it applies the style and centers labels:
+
+```bash
+node scripts/draw-standard.cjs --file spec.json   # replaces the whole canvas; browser must be open
+```
+
+The spec is a simple element list — run the script with no args for the full format:
+
+```json
+{"elements": [
+  {"id": "zone", "type": "rectangle", "zone": true, "x": 0, "y": 0, "width": 700, "height": 200, "title": "Cards domain", "backgroundColor": "#e7f5ff"},
+  {"id": "app", "type": "rectangle", "x": 40, "y": 70, "width": 180, "height": 60, "text": "Cards app", "backgroundColor": "#a5d8ff"},
+  {"id": "db", "type": "ellipse", "x": 420, "y": 65, "width": 180, "height": 70, "text": "Cards DB\n(internal)", "backgroundColor": "#c5f6fa"},
+  {"type": "arrow", "start": "app", "end": "db", "label": "writes"}
+]}
+```
+
+Keep the spec file and edit + rerun it for every change: the script redraws the whole scene, so the spec is the diagram's source of truth. It exits non-zero if the element count is off or duplicate bound texts appear.
+
+Why a script instead of `label` / `text` on shapes: the canvas server ignores `fontFamily` on bound labels (they render in the hand-drawn font), and the browser re-syncs free text with `textAlign: left` and width shrunk to fit. So each label line is a free text element grouped with its shape; the script draws once to let the browser measure line widths, then redraws with each line centered. Hand-editing in the browser: double-click the label text itself (double-clicking the shape opens a new, empty label).
 
 ---
 
@@ -136,11 +157,13 @@ If you find any issue: **stop, fix it, re-screenshot, then continue.** Say "I se
 
 ## Workflow: Drawing a New Diagram
 
-### Mermaid vs. Direct Creation — Which to Use?
+### Which Path to Use?
 
-**Use `create_from_mermaid`** when: the user already has a Mermaid diagram, or the structure maps cleanly to a flowchart/sequence/ER diagram with standard Mermaid syntax. It's fast and handles conversion automatically, though you get less control over exact layout.
+**Default: `scripts/draw-standard.cjs`** (see Default Style above). Plan the coordinate grid, write the spec, run the script, then screenshot and run the Quality Checklist.
 
-**Use `batch_create_elements` directly** when: you need precise layout control, the diagram type doesn't map to Mermaid well (e.g., custom architecture, annotated cloud diagrams), or you want elements positioned in a specific coordinate grid.
+**Use `create_from_mermaid`** when: the user already has a Mermaid diagram, or the structure maps cleanly to a flowchart/sequence/ER diagram with standard Mermaid syntax. It's fast and handles conversion automatically, though you get less control over exact layout. Its output is hand-drawn; to get the standard style, read the result with `describe_scene` and redraw it as a spec.
+
+**Use `batch_create_elements` / `POST /api/elements/batch` directly** when the user wants the hand-drawn look, or for small edits to a scene that wasn't drawn from a spec. Labels created this way (`text` / `label`) always render in the hand-drawn font. The sections below describe this path.
 
 ### MCP Mode
 
